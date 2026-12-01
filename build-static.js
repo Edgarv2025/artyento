@@ -23,14 +23,20 @@ const files = [
 ];
 const directories = ['assets', 'fotos', 'schema'];
 
-// JPGs de 4-5 MB que ya no referencia ninguna página: se conservan como
-// fuente para regenerar WebP, pero no se publican en Cloudflare.
+// Archivos pesados sin referencia en páginas: se conservan como fuente,
+// pero no se publican en Cloudflare para no inflar el despliegue.
 const excludedFromPublish = new Set([
   'assets/optimized/hero.jpg',
   'assets/optimized/hero - mobile.jpg',
   'assets/optimized/galeria_4.jpg',
   'assets/optimized/galeria_6.jpg',
-  'assets/optimized/social_6.jpg'
+  'assets/optimized/social_6.jpg',
+  'assets/outdor 3x2.png',
+  'assets/lagrimales.png',
+  'assets/plan-prestige.png',
+  'assets/plan-elegance.png',
+  'fotos/corporativo/corporativo.png',
+  'assets/arty/ARTY_SIN_FONDO.png'
 ]);
 
 /** Ajusta canonical y og:url sin tocar ningún elemento visible de la página. */
