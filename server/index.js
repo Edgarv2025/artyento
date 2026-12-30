@@ -8,6 +8,7 @@ const path = require('path');
 require('./database');
 
 const marketingRoutes = require('./routes/marketingRoutes');
+const { generateWhatsAppReply } = require('./services/aiService');
 const { generateSitemapXml, generateRobotsTxt, runAutonomousSeoCycle } = require('./services/seoService');
 
 const app = express();
@@ -59,6 +60,61 @@ seoPages.forEach(([route, file]) => {
   app.get(route, (req, res) => {
     res.sendFile(path.join(publicPath, file));
   });
+});
+
+// Chat público independiente de las rutas administrativas.
+const chatRateLimit = new Map();
+app.post('/api/arty-chat', async (req, res) => {
+  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const windowStart = now - 60 * 1000;
+  const requests = (chatRateLimit.get(ip) || []).filter(timestamp => timestamp > windowStart);
+
+  if (requests.length >= 20) {
+    chatRateLimit.set(ip, requests);
+    return res.status(429).json({
+      success: false,
+      error: 'Demasiados mensajes. Espera un momento antes de continuar.'
+    });
+  }
+
+  if (!message) {
+    return res.status(400).json({ success: false, error: 'Escribe un mensaje.' });
+  }
+  if (message.length > 600) {
+    return res.status(413).json({ success: false, error: 'El mensaje excede los 600 caracteres.' });
+  }
+
+  const cleanHistory = history
+    .filter(entry => entry && typeof entry.text === 'string')
+    .slice(-10)
+    .map(entry => ({
+      role: entry.role === 'user' ? 'user' : 'arty',
+      text: entry.text.slice(0, 600)
+    }));
+
+  requests.push(now);
+  chatRateLimit.set(ip, requests);
+
+  try {
+    const result = await generateWhatsAppReply({ message, history: cleanHistory });
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      success: true,
+      data: {
+        text: result.text,
+        provider: result.provider
+      }
+    });
+  } catch (error) {
+    console.error('[Arty Chat] Error al generar respuesta:', error.message);
+    res.status(502).json({
+      success: false,
+      error: 'Arty no pudo responder en este momento. Puedes continuar por WhatsApp.'
+    });
+  }
 });
 
 // Endpoints de administración del catálogo y contenido del sitio.

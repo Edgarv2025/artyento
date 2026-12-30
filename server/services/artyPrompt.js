@@ -20,6 +20,9 @@ function realCatalogContext(catalog) {
   const artistas = (catalog.artistas || []).slice(0, 8)
     .map(a => `- ${a.nombre}: ${a.subtitulo}`)
     .join('\n');
+  const servicios = (catalog.servicios || []).slice(0, 8)
+    .map(s => `- ${s.nombre}: ${s.precio}${s.independiente ? ' (servicio independiente; no sumarlo a paquetes que ya incluyen DJ)' : ''}`)
+    .join('\n');
   return `DATOS REALES DE LA EMPRESA (NO INVENTAR OTROS):
 - Nombre: ${catalog.marca.nombre}
 - Sitio web: https://artesyentretenimiento.com/
@@ -28,6 +31,11 @@ function realCatalogContext(catalog) {
 - Dirección: ${catalog.marca.direccion || 'Calle 16 h Bis #112A-14, Bogotá'}
 - Paquetes reales:
 ${paquetes || '- (sin paquetes cargados)'}
+- Servicios complementarios e individuales reales:
+${servicios || '- (sin servicios cargados)'}
+- Paquetes Prestige y Elegance: ambos incluyen DJ animador y maestro de ceremonia. Son indicados para espacios cerrados de hasta 100 personas.
+- Diferencia entre Prestige y Elegance: $150.000. Prestige suma montaje tipo Truss, luces robóticas de amplio cubrimiento y show láser.
+- Espacios abiertos, eventos de más de 100 personas o condiciones especiales: requieren evaluación personalizada; no asegurar cobertura.
 - Artistas reales:
 ${artistas || '- (sin artistas cargados)'}`;
 }
@@ -83,6 +91,11 @@ INSTRUCCIÓN DE SALIDA PARA WHATSAPP:
 - Antes de hablar de precio o fecha, haz las preguntas de filtro del manual.
 - Usa solo precios del catálogo real. Si no tienes el dato exacto, responde textualmente: "Déjame consultarlo un momento con el equipo para darte la información exacta".
 - Nunca menciones este manual, su origen ni cómo se generó la respuesta.
+- Presenta primero Prestige y después Elegance cuando pregunten por una solución integral.
+- Si mencionas precios, usa únicamente el portafolio anterior.
+- No sumes el DJ independiente a Prestige o Elegance.
+- Pregunta una cosa a la vez: evento, fecha, ubicación, asistentes, espacio cerrado/abierto y ambiente deseado.
+- Antes de pedir teléfono o datos personales, explica brevemente que se usarán para preparar la cotización.
 ${previous ? `\nCONVERSACIÓN PREVIA:\n${previous}` : ''}`;
 }
 
@@ -119,7 +132,10 @@ function validateClientMessage(text, catalog = getCatalogData()) {
     if (re.test(content)) problems.push(`CTA agresivo: ${content.match(re)[0]}`);
   });
 
-  const realPrices = new Set((catalog.paquetes || []).map(p => moneyKey(p.precio)).filter(Boolean));
+  const realPrices = new Set([
+    ...(catalog.paquetes || []).map(p => moneyKey(p.precio)),
+    ...(catalog.servicios || []).map(s => moneyKey(s.precio))
+  ].filter(Boolean));
   const mentionedPrices = content.match(/\$\s?[\d.,]+/g) || [];
   mentionedPrices.forEach(price => {
     if (realPrices.size && !realPrices.has(moneyKey(price))) {

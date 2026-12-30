@@ -66,7 +66,7 @@
     '<input class="arty-panel__input arty-js-input" type="text" maxlength="180" autocomplete="off" placeholder="Cuéntame qué necesitas...">',
     '<button type="submit" class="arty-panel__send" aria-label="Enviar">➤</button>',
     '</form>',
-    '<div class="arty-panel__lead">',
+    '<div class="arty-panel__lead arty-js-lead" hidden>',
     '<span class="arty-panel__lead-label">Tus datos para la cotización</span>',
     '<input class="arty-panel__field arty-js-name" type="text" maxlength="60" placeholder="Tu nombre" autocomplete="name" aria-label="Tu nombre">',
     '<select class="arty-panel__field arty-js-event" aria-label="Tipo de evento">',
@@ -88,7 +88,7 @@
     '<input class="arty-panel__field arty-js-date" type="text" maxlength="80" placeholder="Fecha y ciudad (opcional)" aria-label="Fecha y ciudad (opcional)">',
     '<input id="arty-phone" class="arty-panel__field arty-js-phone" type="tel" inputmode="numeric" placeholder="WhatsApp (10 dígitos)" autocomplete="tel" aria-label="Número de WhatsApp" maxlength="12">',
     '</div>',
-    '<div class="arty-panel__submit">',
+    '<div class="arty-panel__submit arty-js-submit" hidden>',
     '<button type="button" class="arty-panel__summary arty-js-summary">Enviar cotización por WhatsApp</button>',
     '<small class="arty-panel__consent">Usamos tus datos para enviarte la cotización y darte atención personalizada.</small>',
     '</div>',
@@ -113,6 +113,8 @@
   var dateInput = panel.querySelector('.arty-js-date');
   var phoneInput = panel.querySelector('.arty-js-phone');
   var summaryButton = panel.querySelector('.arty-js-summary');
+  var leadSection = panel.querySelector('.arty-js-lead');
+  var submitSection = panel.querySelector('.arty-js-submit');
   var transcript = [];
   var started = false;
   var navigating = false;
@@ -240,14 +242,46 @@
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     var value = input.value.trim();
-    if (!value) return;
+    if (!value || value.length > 600) {
+      if (value.length > 600) {
+        addMessage('Por favor, cuéntame tu consulta en menos de 600 caracteres.', 'arty');
+      }
+      return;
+    }
     addMessage(value, 'user');
     input.value = '';
-    var answer = replyFor(value);
-    window.setTimeout(function () {
-      addMessage(answer.text, 'arty');
-      renderChips(answer.chips);
-    }, 220);
+    var recentHistory = transcript.slice(-10).map(function (entry) {
+      return { role: entry.who === 'user' ? 'user' : 'arty', text: entry.text };
+    });
+
+    fetch('/api/arty-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: value, history: recentHistory })
+    }).then(function (response) {
+      if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error('Por favor espera un momento antes de enviar otro mensaje.');
+        }
+        throw new Error('Arty no pudo responder en este momento.');
+      }
+      return response.json();
+    }).then(function (payload) {
+      if (!payload.success || !payload.data || !payload.data.text) {
+        throw new Error('Arty no pudo responder en este momento.');
+      }
+      addMessage(payload.data.text, 'arty');
+      renderChips(DEFAULT_CHIPS);
+      if (/cotiz|precio|presupuesto|asesor|whatsapp/i.test(value)) {
+        leadSection.hidden = false;
+        submitSection.hidden = false;
+        leadSection.scrollIntoView({ block: 'nearest' });
+      }
+    }).catch(function (error) {
+      var fallback = replyFor(value);
+      addMessage(error.message + ' También puedes continuar por WhatsApp.', 'arty');
+      renderChips(fallback.chips.length ? fallback.chips : ['whatsapp']);
+    });
   });
 
   function onlyDigits(value) {
@@ -456,25 +490,6 @@
 
   panel.querySelector('.arty-js-voice').addEventListener('click', function () {
     speakOnce(VOICE_GREETING);
-  });
-
-  /* Los navegadores impiden reproducir audio automáticamente: el saludo suena tras el primer clic. */
-  var voiceDone = false;
-  function greetOnFirstInteraction() {
-    if (voiceDone) return;
-    voiceDone = true;
-    try {
-      if (window.sessionStorage.getItem('arty-voice') !== 'hecho') {
-        window.sessionStorage.setItem('arty-voice', 'hecho');
-        speakOnce(VOICE_GREETING);
-      }
-    } catch (error) {
-      /* Sin almacenamiento: se omite el guardado, el saludo igual se reproduce. */
-    }
-  }
-
-  ['pointerdown', 'keydown', 'touchstart'].forEach(function (eventName) {
-    document.addEventListener(eventName, greetOnFirstInteraction, { once: true, passive: true });
   });
 
   /* El chat no se abre solo: queda el globo de saludo y el botón flotante. */

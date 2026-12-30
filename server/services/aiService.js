@@ -28,8 +28,8 @@ async function generateCommercialContent({
   // Buscar datos reales del paquete seleccionado
   const selectedPackage = catalog.paquetes.find(p => p.id === serviceFocus) || catalog.paquetes[0] || {
     titulo: 'PLAN ELEGANCE',
-    precio: '$600.000',
-    elementos: ['2 Cabinas Profesionales', 'Cercha Tipo T', 'Luces Láser', 'DJ Animador']
+    precio: '$550.000',
+    elementos: ['Sonido profesional', 'Iluminación LED', 'DJ animador y maestro de ceremonia']
   };
 
   // Buscar datos reales del artista seleccionado
@@ -314,8 +314,23 @@ function fallbackWhatsAppReply({ message = '' } = {}) {
   if (/(eres (una )?(persona|humana)|eres humano|eres un bot|es real|quien eres)/.test(text)) {
     return '¡Hola! Estoy aquí para atenderte directamente y ayudarte con todo lo que necesites para tu evento. Cuéntame, ¿qué celebración tienes en mente?';
   }
-  if (/(precio|cu[aá]nto|cotiz|valor|disponibilidad|fecha|agenda|show|iluminaci[oó]n|sonido|dj)/.test(text)) {
-    return '¡Claro que sí, con todo gusto! Para darte la información exacta, cuéntame: ¿para qué fecha o puente festivo tienes pensado el evento y en qué ciudad o zona?';
+  if (/prestige|elegance|paquete|plan|integral/.test(text)) {
+    return 'Para una solución integral presentamos primero PLAN PRESTIGE por $700.000 y luego PLAN ELEGANCE por $550.000. Ambos incluyen DJ animador y maestro de ceremonia e están indicados para espacios cerrados de hasta 100 personas. Prestige suma montaje tipo Truss, luces robóticas de mayor cubrimiento y show láser. ¿Qué tipo de evento quieres realizar y cuántos invitados esperas?';
+  }
+  if (/video beam|tel[oó]n|bola|pantalla|pantallas|pista led|led/.test(text)) {
+    return 'Los servicios complementarios confirmados son video beam y telón por $150.000, bola de espejos estilo años 80 por $150.000, pantallas LED desde $2.200.000 y pista LED desde $1.400.000. Los valores “desde” requieren evaluación. ¿Qué complemento necesitas y cuál es el espacio del evento?';
+  }
+  if (/dj|animador|precio|cu[aá]nto|cotiz|valor/.test(text)) {
+    return 'El servicio DJ animador independiente tiene un valor de $350.000 e incluye PC y controlador. Si buscas una solución integral, Prestige cuesta $700.000 y Elegance $550.000; ambos ya incluyen DJ animador, así que no se suma nuevamente. ¿Qué fecha, ciudad o zona y cantidad aproximada de asistentes tendría tu evento?';
+  }
+  if (/disponibilidad|fecha|agenda/.test(text)) {
+    return 'Para revisar disponibilidad necesito confirmar la fecha exacta y la ciudad o zona del evento. En este momento no puedo asegurar una reserva, así que te recomiendo compartir esos datos con un asesor por WhatsApp.';
+  }
+  if (/abierto|aire libre|m[aá]s de 100|100 personas/.test(text)) {
+    return 'Prestige y Elegance están indicados para espacios cerrados de hasta 100 personas. Para un evento al aire libre, con más de 100 asistentes o con condiciones especiales, necesitamos una evaluación personalizada. Cuéntame el tipo de espacio y el número aproximado de invitados.';
+  }
+  if (/iluminaci[oó]n|sonido|show|luces/.test(text)) {
+    return 'Para orientarte bien necesito conocer el tipo de evento, la fecha, la ubicación y cuántos asistentes esperas. Después podemos revisar si Prestige, Elegance o una alternativa económica se ajusta mejor. ¿Qué celebración tienes en mente?';
   }
   if (/^(buenos días|buenas tardes|buenas noches)/.test(text)) {
     return '¡Qué gusto saludarte! Soy Arty, Gestor de Experiencias en Artes y Entretenimiento. Cuéntame, ¿qué tal va tu día?';

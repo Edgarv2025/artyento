@@ -66,3 +66,39 @@ const testimoniosData = [
     ubicacion: "Bogotá"
   }
 ];
+
+const serviciosData = [
+  {
+    id: "dj-animador",
+    nombre: "SERVICIO DJ ANIMADOR",
+    precio: "$350.000",
+    elementos: ["PC", "Controlador"],
+    independiente: true
+  },
+  {
+    id: "video-beam-telon",
+    nombre: "VIDEO BEAM Y TELÓN",
+    precio: "$150.000",
+    elementos: []
+  },
+  {
+    id: "bola-espejos",
+    nombre: "BOLA DE ESPEJOS ESTILO AÑOS 80",
+    precio: "$150.000",
+    elementos: []
+  },
+  {
+    id: "pantallas-led",
+    nombre: "PANTALLAS LED",
+    precio: "Desde $2.200.000",
+    elementos: [],
+    cotizacion_personalizada: true
+  },
+  {
+    id: "pista-led",
+    nombre: "PISTA LED",
+    precio: "Desde $1.400.000",
+    elementos: [],
+    cotizacion_personalizada: true
+  }
+];

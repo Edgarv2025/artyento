@@ -12,6 +12,7 @@ function readCatalogFile(filePath) {
     sandbox.paquetesData = typeof paquetesData !== 'undefined' ? paquetesData : undefined;
     sandbox.artistasData = typeof artistasData !== 'undefined' ? artistasData : undefined;
     sandbox.testimoniosData = typeof testimoniosData !== 'undefined' ? testimoniosData : undefined;
+    sandbox.serviciosData = typeof serviciosData !== 'undefined' ? serviciosData : undefined;
   `);
   fn(sandbox);
   return sandbox;
@@ -26,6 +27,7 @@ function getCatalogData() {
       paquetes: siteData.paquetesData !== undefined ? siteData.paquetesData : packageData.paquetesData || [],
       artistas: siteData.artistasData || [],
       testimonios: siteData.testimoniosData || [],
+      servicios: siteData.serviciosData || packageData.serviciosData || [],
       marca: {
         nombre: 'Artes y Entretenimiento',
         slogan: 'Vive tu Experiencia. Nosotros ponemos la Magia.',
